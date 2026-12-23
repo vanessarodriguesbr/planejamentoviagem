@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sítio Recanto • São Roque 2027</title>
+  <meta name="theme-color" content="#0f172a" />
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      padding-bottom: 84px; /* espaço para bottom nav */
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tab-content { display: none; animation: fadeIn 0.2s ease-out; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Safe area for iPhone notch/home bar */
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
+
+  <!-- Container Mobile-First -->
+  <div class="max-w-md mx-auto min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 shadow-2xl relative">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" id="syncDot"></span>
+          <h1 class="text-sm font-extrabold tracking-tight">Sítio Recanto • 2027</h1>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400" id="syncStatus">Conectando ao Firebase...</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 active:scale-95 transition" aria-label="Alternar tema">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-4 space-y-4">
+
+      <!-- ==================== TAB 1: INÍCIO (CONTAGEM) ==================== -->
+      <section id="tab-home" class="tab-content active space-y-4">
+        <!-- Hero Countdown Card -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-5 shadow-lg shadow-emerald-900/20">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl"></div>
+          <div class="relative z-10">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 19 a 21 de Fev, 2027
+            </span>
+            <h2 class="text-xl font-extrabold mt-3 leading-tight">Contagem Regressiva<br>São Roque - SP</h2>
+            <p class="text-xs text-emerald-50/90 mt-1">Saída da Av. Aricanduva • Check-in sexta às 18h</p>
+
+            <!-- Countdown Grid -->
+            <div class="grid grid-cols-4 gap-2 mt-5">
+              <div class="bg-black/20 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-white/10">
+                <div id="cd-days" class="text-2xl font-extrabold tabular-nums">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-emerald-100 mt-0.5">Dias</div>
+              </div>
+              <div class="bg-black/20 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-white/10">
+                <div id="cd-hours" class="text-2xl font-extrabold tabular-nums">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-emerald-100 mt-0.5">Horas</div>
+              </div>
+              <div class="bg-black/20 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-white/10">
+                <div id="cd-mins" class="text-2xl font-extrabold tabular-nums">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-emerald-100 mt-0.5">Min</div>
+              </div>
+              <div class="bg-black/20 backdrop-blur-sm rounded-2xl p-2.5 text-center border border-white/10">
+                <div id="cd-secs" class="text-2xl font-extrabold tabular-nums">00</div>
+                <div class="text-[10px] uppercase tracking-wider text-emerald-100 mt-0.5">Seg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini Resumo Financeiro -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Geral Estimado</div>
+            <div id="home-total-geral" class="text-lg font-extrabold mt-0.5 text-slate-900 dark:text-white">R$ 0,00</div>
+          </div>
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm">
+            <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Média por Pessoa</div>
+            <div id="home-media-pessoa" class="text-lg font-extrabold mt-0.5 text-emerald-600 dark:text-emerald-400">R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- Menus Rápidos -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5 px-1">Acessar Menus</h3>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="switchTab('hospedagem')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left active:scale-[0.98] transition shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <i data-lucide="home" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Hospedagem</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Sítio e Pagamentos</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('deslocamento')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left active:scale-[0.98] transition shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="car" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Deslocamento</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">3 Carros e Pedágio</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('compras')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left active:scale-[0.98] transition shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Compras</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Cardápio e Lista</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('resumo')" class="flex items-center gap-3 p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left active:scale-[0.98] transition shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                <i data-lucide="pie-chart" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-xs font-bold">Resumo</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Gasto por Pessoa</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('lembretes')" class="col-span-2 flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left active:scale-[0.98] transition shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="check-square" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="text-xs font-bold">Informações Importantes & Lembretes</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">O que levar e checklist indispensável</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: HOSPEDAGEM ==================== -->
+      <section id="tab-hospedagem" class="tab-content space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Sítio Reservado</span>
+              <input id="hosp-nome" type="text" class="block w-full bg-transparent text-lg font-extrabold focus:outline-none focus:ring-1 focus:ring-emerald-500 rounded px-1 -ml-1" onchange="updateField('hospedagem.nome', this.value)" />
+            </div>
+            <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <i data-lucide="trees" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-600 dark:text-slate-300 space-y-1">
+            <label class="text-[10px] uppercase text-slate-400 font-semibold block">Endereço</label>
+            <input id="hosp-endereco" type="text" class="w-full bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateField('hospedagem.endereco', this.value)" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-slate-400 uppercase">Check-in</div>
+              <div class="text-xs font-bold mt-0.5">Sex, 19/02 • 18:00</div>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-slate-400 uppercase">Check-out</div>
+              <div class="text-xs font-bold mt-0.5">Dom, 21/02 • 17:00</div>
+            </div>
+          </div>
+
+          <!-- Links Airbnb e Maps -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <a id="link-airbnb" href="https://www.airbnb.com.br/rooms/1425573588610750957?unique_share_id=2112a098-011b-4de9-ba73-7a8f625a5487&viralityEntryPoint=1&s=76" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-500 text-white text-xs font-bold active:scale-95 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Airbnb
+            </a>
+            <a id="link-maps" href="https://www.google.com/maps/search/?api=1&query=Rua+Vereador+Nelson+Sebben+S%C3%A3o+Roque+SP" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 text-white text-xs font-bold active:scale-95 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Google Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- Valor e Progresso -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] font-semibold uppercase text-slate-400">Valor Total da Reserva</div>
+              <div class="flex items-center gap-1 mt-0.5">
+                <span class="text-sm font-bold text-slate-500">R$</span>
+                <input id="hosp-valor" type="number" step="0.01" class="w-28 bg-slate-50 dark:bg-slate-800 rounded-lg px-2 py-1 text-base font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateField('hospedagem.valorTotal', parseFloat(this.value) || 0)" />
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-semibold uppercase text-slate-400">Por Pessoa (10)</div>
+              <div id="hosp-por-pessoa" class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">R$ 128,50</div>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="hosp-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">Pago: <span id="hosp-total-pago">R$ 0,00</span></span>
+            <span class="text-rose-500 font-bold">Falta: <span id="hosp-total-falta">R$ 1.285,00</span></span>
+          </div>
+        </div>
+
+        <!-- Lista de Viajantes Pagamento -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status de Pagamento (Toque para alterar)</h3>
+          </div>
+          <div id="hosp-travelers-list" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DESLOCAMENTO ==================== -->
+      <section id="tab-deslocamento" class="tab-content space-y-4">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3.5 shadow-sm flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+          </div>
+          <div class="text-xs">
+            <div class="font-bold">Rota de Saída → Destino</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">Av. Aricanduva, 2621 (Vila Matilde, SP) → São Roque - SP</div>
+            <div class="text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-medium">Estimativa ida+volta pedágio: R$ 19,20 (Raposo) ou ~R$ 36,40 (Castelo)</div>
+          </div>
+        </div>
+
+        <!-- Pessoas Sem Carro -->
+        <div id="unassigned-box" class="rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-700 p-3 hidden">
+          <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-2">Viajantes sem carro definido:</div>
+          <div id="unassigned-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Container dos 3 Carros -->
+        <div id="cars-container" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 4: COMPRAS ==================== -->
+      <section id="tab-compras" class="tab-content space-y-4">
+        <!-- Cardápio Editável -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <i data-lucide="utensils" class="w-3.5 h-3.5"></i> Cardápio da Viagem
+            </h3>
+            <span class="text-[10px] text-emerald-500 font-semibold">Editável</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div>
+              <label class="font-bold text-slate-600 dark:text-slate-300 block mb-0.5">Sexta (chegada 18h - Jantar)</label>
+              <input id="menu-sexta" type="text" placeholder="Ex: Lanche / Churrasco leve..." class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateField('cardapio.sexta', this.value)" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 dark:text-slate-300 block mb-0.5">Sábado (Café, Almoço e Jantar)</label>
+              <input id="menu-sabado" type="text" placeholder="Ex: Café completo, Churrasco, Pizza..." class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateField('cardapio.sabado', this.value)" />
+            </div>
+            <div>
+              <label class="font-bold text-slate-600 dark:text-slate-300 block mb-0.5">Domingo (Café e Almoço - saída 17h)</label>
+              <input id="menu-domingo" type="text" placeholder="Ex: Café da manhã, Macarronada..." class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" onchange="updateField('cardapio.domingo', this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Totais Compras -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-sm">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Total Compras</div>
+            <div id="compras-total" class="text-base font-extrabold mt-0.5">R$ 0,00</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3">
+            <div class="text-[10px] text-emerald-700 dark:text-emerald-300 uppercase font-semibold">Por Pessoa (10)</div>
+            <div id="compras-por-pessoa" class="text-base font-extrabold text-emerald-700 dark:text-emerald-400 mt-0.5">R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- Categorias Tabs -->
+        <div class="flex gap-1.5 bg-slate-200/70 dark:bg-slate-800/70 p-1 rounded-xl">
+          <button onclick="setShoppingCat('alimentacao')" id="cat-alimentacao" class="flex-1 py-2 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-900 shadow-sm text-emerald-600 dark:text-emerald-400">Alimentação</button>
+          <button onclick="setShoppingCat('bebidas')" id="cat-bebidas" class="flex-1 py-2 text-xs font-bold rounded-lg transition text-slate-500 dark:text-slate-400">Bebidas</button>
+          <button onclick="setShoppingCat('limpeza')" id="cat-limpeza" class="flex-1 py-2 text-xs font-bold rounded-lg transition text-slate-500 dark:text-slate-400">Básicos</button>
+        </div>
+
+        <!-- Adicionar Item -->
+        <form onsubmit="addShoppingItem(event)" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-sm space-y-2">
+          <input id="item-nome" type="text" required placeholder="Nome do item (ex: Picanha, Cerveja, Detergente)" class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="grid grid-cols-3 gap-2">
+            <input id="item-qtd" type="text" placeholder="Qtd (ex: 2kg)" class="bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="item-valor" type="number" step="0.01" placeholder="Valor R$" class="bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add
+            </button>
+          </div>
+        </form>
+
+        <!-- Lista de Itens -->
+        <div id="shopping-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== TAB 5: RESUMO ==================== -->
+      <section id="tab-resumo" class="tab-content space-y-4">
+        <div class="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-950 text-white p-4 shadow-lg space-y-3">
+          <div class="text-xs text-slate-400 uppercase font-bold tracking-wider">Orçamento Total da Viagem</div>
+          <div id="resumo-grand-total" class="text-3xl font-extrabold">R$ 0,00</div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+            <div>
+              <div class="text-[10px] text-slate-400">Hospedagem</div>
+              <div id="resumo-hosp" class="text-xs font-bold mt-0.5">R$ 0,00</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Carros</div>
+              <div id="resumo-carros" class="text-xs font-bold mt-0.5">R$ 0,00</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400">Compras</div>
+              <div id="resumo-compras" class="text-xs font-bold mt-0.5">R$ 0,00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Divisão Individual (10 Viajantes)</h3>
+          <div id="resumo-individual-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: LEMBRETES ==================== -->
+      <section id="tab-lembretes" class="tab-content space-y-4">
+        <form onsubmit="addReminder(event)" class="flex gap-2">
+          <input id="rem-input" type="text" required placeholder="Adicionar lembrete ou item para levar..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="submit" class="bg-emerald-600 text-white px-4 rounded-xl text-xs font-bold active:scale-95 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </form>
+        <div id="reminders-list" class="space-y-2"></div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (Mobile App Style) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 pt-2 pb-safe">
+      <div class="grid grid-cols-6 gap-0.5 pb-2">
+        <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-emerald-600 dark:text-emerald-400">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Início</span>
+        </button>
+        <button onclick="switchTab('hospedagem')" data-tab="hospedagem" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Sítio</span>
+        </button>
+        <button onclick="switchTab('deslocamento')" data-tab="deslocamento" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+          <i data-lucide="car" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Carros</span>
+        </button>
+        <button onclick="switchTab('compras')" data-tab="compras" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+          <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Compras</span>
+        </button>
+        <button onclick="switchTab('resumo')" data-tab="resumo" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+          <i data-lucide="pie-chart" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Resumo</span>
+        </button>
+        <button onclick="switchTab('lembretes')" data-tab="lembretes" class="nav-btn flex flex-col items-center gap-1 py-1 rounded-xl text-slate-400">
+          <i data-lucide="check-square" class="w-5 h-5"></i>
+          <span class="text-[9px] font-bold">Checklist</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDlil6jNYflhGX4WmDtdede1Wz8impb1ek",
+      authDomain: "planejamentoviagem-87253.firebaseapp.com",
+      projectId: "planejamentoviagem-87253",
+      storageBucket: "planejamentoviagem-87253.firebasestorage.app",
+      messagingSenderId: "23822474011",
+      appId: "1:23822474011:web:f594efdaec29d954a2d1be"
+    };
+
+    const TRAVELERS = ["Vanessa", "Rodrigo", "Giulia", "Junior", "Matheus", "Letícia", "Giovanna", "Stefanni", "Paulo", "Marcela"];
+    const STORAGE_KEY = "recanto_2027_state_v1";
+
+    const defaultState = {
+      hospedagem: {
+        nome: "Sítio Recanto",
+        endereco: "Rua Vereador Nelson Sebben - São Roque - SP",
+        valorTotal: 1285,
+        pagos: {}
+      },
+      carros: [
+        { id: 1, nome: "Carro 1", gasolina: 120, pedagio: 19.2, ocupantes: ["Vanessa", "Rodrigo", "Giulia"] },
+        { id: 2, nome: "Carro 2", gasolina: 120, pedagio: 19.2, ocupantes: ["Junior", "Matheus", "Letícia", "Giovanna"] },
+        { id: 3, nome: "Carro 3", gasolina: 120, pedagio: 19.2, ocupantes: ["Stefanni", "Paulo", "Marcela"] }
+      ],
+      cardapio: {
+        sexta: "Chegada 18h • Lanche ou Pizza",
+        sabado: "Café da manhã • Churrasco no almoço • Jantar leve",
+        domingo: "Café da manhã • Almoço rápido (saída 17h)"
+      },
+      compras: [
+        { id: "c1", cat: "alimentacao", nome: "Carne para churrasco", qtd: "4kg", valor: 180, comprado: false },
+        { id: "c2", cat: "bebidas", nome: "Água mineral 1,5L", qtd: "6 un", valor: 24, comprado: false },
+        { id: "c3", cat: "limpeza", nome: "Papel higiênico / Guardanapo", qtd: "1 pct", valor: 25, comprado: false }
+      ],
+      lembretes: [
+        { id: "l1", texto: "Roupa de cama e travesseiro", feito: false },
+        { id: "l2", texto: "Toalha de banho e rosto", feito: false },
+        { id: "l3", texto: "Protetor solar e repelente", feito: false },
+        { id: "l4", texto: "Carregador de celular / extensão", feito: false },
+        { id: "l5", texto: "Documento com foto", feito: false }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+    let currentCat = "alimentacao";
+    let db = null;
+    let tripRef = null;
+    let usingFirebase = false;
+
+    const fmt = (v) => (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    // Initialize Firebase
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      tripRef = doc(db, "trips", "sao-roque-2027");
+
+      onSnapshot(tripRef, (snap) => {
+        if (snap.exists()) {
+          state = snap.data();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        } else {
+          setDoc(tripRef, state).catch(() => {});
+        }
+        usingFirebase = true;
+        setSyncStatus("Sincronizado em tempo real", true);
+      }, (err) => {
+        usingFirebase = false;
+        setSyncStatus("Modo local (verifique regras Firestore)", false);
+      });
+    } catch (e) {
+      setSyncStatus("Modo local (offline)", false);
+    }
+
+    function setSyncStatus(text, ok) {
+      document.getElementById("syncStatus").textContent = text;
+      const dot = document.getElementById("syncDot");
+      dot.className = ok ? "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" : "w-2.5 h-2.5 rounded-full bg-amber-500";
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (tripRef) {
+        setDoc(tripRef, state).catch(() => {
+          setSyncStatus("Salvo localmente", false);
+        });
+      }
+    }
+
+    // Global Actions
+    window.switchTab = (tab) => {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle("text-emerald-600", isActive);
+        btn.classList.toggle("dark:text-emerald-400", isActive);
+        btn.classList.toggle("text-slate-400", !isActive);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.toggleTheme = () => {
+      const html = document.documentElement;
+      html.classList.toggle("dark");
+      localStorage.setItem("theme", html.classList.contains("dark") ? "dark" : "light");
+    };
+
+    window.updateField = (path, value) => {
+      const keys = path.split(".");
+      let obj = state;
+      for (let i = 0; i < keys.length - 1; i++) obj = obj[keys[i]];
+      obj[keys[keys.length - 1]] = value;
+      saveState();
+    };
+
+    window.toggleHospPago = (name) => {
+      state.hospedagem.pagos = state.hospedagem.pagos || {};
+      state.hospedagem.pagos[name] = !state.hospedagem.pagos[name];
+      saveState();
+    };
+
+    window.updateCarField = (carId, field, value) => {
+      const car = state.carros.find(c => c.id === carId);
+      if (car) {
+        car[field] = parseFloat(value) || 0;
+        saveState();
+      }
+    };
+
+    window.moveTravelerToCar = (name, targetCarId) => {
+      state.carros.forEach(c => {
+        c.ocupantes = (c.ocupantes || []).filter(p => p !== name);
+      });
+      if (targetCarId) {
+        const target = state.carros.find(c => c.id === Number(targetCarId));
+        if (target && target.ocupantes.length < 5) target.ocupantes.push(name);
+      }
+      saveState();
+    };
+
+    window.setShoppingCat = (cat) => {
+      currentCat = cat;
+      ["alimentacao", "bebidas", "limpeza"].forEach(c => {
+        const btn = document.getElementById(`cat-${c}`);
+        if (c === cat) {
+          btn.className = "flex-1 py-2 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-900 shadow-sm text-emerald-600 dark:text-emerald-400";
+        } else {
+          btn.className = "flex-1 py-2 text-xs font-bold rounded-lg transition text-slate-500 dark:text-slate-400";
+        }
+      });
+      renderCompras();
+    };
+
+    window.addShoppingItem = (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("item-nome").value.trim();
+      const qtd = document.getElementById("item-qtd").value.trim() || "1 un";
+      const valor = parseFloat(document.getElementById("item-valor").value) || 0;
+      if (!nome) return;
+      state.compras.push({ id: "c" + Date.now(), cat: currentCat, nome, qtd, valor, comprado: false });
+      document.getElementById("item-nome").value = "";
+      document.getElementById("item-qtd").value = "";
+      document.getElementById("item-valor").value = "";
+      saveState();
+    };
+
+    window.toggleItemComprado = (id) => {
+      const item = state.compras.find(i => i.id === id);
+      if (item) { item.comprado = !item.comprado; saveState(); }
+    };
+
+    window.deleteShoppingItem = (id) => {
+      state.compras = state.compras.filter(i => i.id !== id);
+      saveState();
+    };
+
+    window.addReminder = (e) => {
+      e.preventDefault();
+      const texto = document.getElementById("rem-input").value.trim();
+      if (!texto) return;
+      state.lembretes.push({ id: "l" + Date.now(), texto, feito: false });
+      document.getElementById("rem-input").value = "";
+      saveState();
+    };
+
+    window.toggleReminder = (id) => {
+      const r = state.lembretes.find(i => i.id === id);
+      if (r) { r.feito = !r.feito; saveState(); }
+    };
+
+    window.deleteReminder = (id) => {
+      state.lembretes = state.lembretes.filter(i => i.id !== id);
+      saveState();
+    };
+
+    // Renders
+    function renderHospedagem() {
+      const h = state.hospedagem;
+      document.getElementById("hosp-nome").value = h.nome || "Sítio Recanto";
+      document.getElementById("hosp-endereco").value = h.endereco || "";
+      document.getElementById("hosp-valor").value = h.valorTotal || 0;
+      const porPessoa = (h.valorTotal || 0) / 10;
+      document.getElementById("hosp-por-pessoa").textContent = fmt(porPessoa);
+
+      const pagosCount = TRAVELERS.filter(n => h.pagos && h.pagos[n]).length;
+      const totalPago = pagosCount * porPessoa;
+      const totalFalta = Math.max(0, (h.valorTotal || 0) - totalPago);
+      document.getElementById("hosp-total-pago").textContent = fmt(totalPago);
+      document.getElementById("hosp-total-falta").textContent = fmt(totalFalta);
+      document.getElementById("hosp-progress").style.width = `${(pagosCount / 10) * 100}%`;
+
+      document.getElementById("hosp-travelers-list").innerHTML = TRAVELERS.map(name => {
+        const pago = h.pagos && h.pagos[name];
+        return `
+          <button onclick="toggleHospPago('${name}')" class="flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-bold transition active:scale-95 ${
+            pago
+              ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-700 dark:text-emerald-300"
+              : "bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+          }">
+            <span>${name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md ${pago ? "bg-emerald-500 text-white" : "bg-slate-200 dark:bg-slate-700 text-slate-500"}">${pago ? "Pago" : "Falta"}</span>
+          </button>`;
+      }).join("");
+    }
+
+    function renderCarros() {
+      const assigned = new Set();
+      state.carros.forEach(c => (c.ocupantes || []).forEach(p => assigned.add(p)));
+      const unassigned = TRAVELERS.filter(n => !assigned.has(n));
+
+      const uBox = document.getElementById("unassigned-box");
+      if (unassigned.length > 0) {
+        uBox.classList.remove("hidden");
+        document.getElementById("unassigned-list").innerHTML = unassigned.map(n => `
+          <div class="flex items-center gap-1 bg-white dark:bg-slate-800 rounded-lg px-2 py-1 text-xs font-semibold shadow-sm">
+            <span>${n}</span>
+            <select onchange="moveTravelerToCar('${n}', this.value)" class="text-[10px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 rounded px-1 py-0.5">
+              <option value="">Colocar em...</option>
+              ${state.carros.map(c => c.ocupantes.length < 5 ? `<option value="${c.id}">${c.nome}</option>` : "").join("")}
+            </select>
+          </div>`).join("");
+      } else {
+        uBox.classList.add("hidden");
+      }
+
+      document.getElementById("cars-container").innerHTML = state.carros.map(c => {
+        const total = (Number(c.gasolina) || 0) + (Number(c.pedagio) || 0);
+        const qtd = (c.ocupantes || []).length;
+        const porPessoa = qtd > 0 ? total / qtd : 0;
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <i data-lucide="car" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold">${c.nome}</div>
+                  <div class="text-[10px] text-slate-400">${qtd}/5 lugares ocupados</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase font-semibold">Por ocupante</div>
+                <div class="text-sm font-extrabold text-amber-600 dark:text-amber-400">${fmt(porPessoa)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Gasolina (R$)</label>
+                <input type="number" step="0.01" value="${c.gasolina}" onchange="updateCarField(${c.id}, 'gasolina', this.value)" class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="text-[10px] font-semibold text-slate-400 block mb-0.5">Pedágio (R$)</label>
+                <input type="number" step="0.01" value="${c.pedagio}" onchange="updateCarField(${c.id}, 'pedagio', this.value)" class="w-full bg-slate-50 dark:bg-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              ${(c.ocupantes || []).map(p => `
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg px-2 py-1 text-xs font-semibold">
+                  <span>${p}</span>
+                  <button onclick="moveTravelerToCar('${p}', '')" class="text-slate-400 hover:text-rose-500 ml-0.5" title="Remover">×</button>
+                </div>`).join("")}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderCompras() {
+      document.getElementById("menu-sexta").value = state.cardapio.sexta || "";
+      document.getElementById("menu-sabado").value = state.cardapio.sabado || "";
+      document.getElementById("menu-domingo").value = state.cardapio.domingo || "";
+
+      const total = state.compras.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+      document.getElementById("compras-total").textContent = fmt(total);
+      document.getElementById("compras-por-pessoa").textContent = fmt(total / 10);
+
+      const items = state.compras.filter(i => i.cat === currentCat);
+      document.getElementById("shopping-list").innerHTML = items.length ? items.map(i => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button onclick="toggleItemComprado('${i.id}')" class="flex items-center gap-2.5 text-left flex-1">
+            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${i.comprado ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 dark:border-slate-600"}">
+              ${i.comprado ? "✓" : ""}
+            </div>
+            <div class="${i.comprado ? "line-through opacity-50" : ""}">
+              <div class="text-xs font-bold">${i.nome}</div>
+              <div class="text-[10px] text-slate-400">${i.qtd}</div>
+            </div>
+          </button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold">${fmt(i.valor)}</span>
+            <button onclick="deleteShoppingItem('${i.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`).join("") : `<div class="text-center text-xs text-slate-400 py-6">Nenhum item nesta categoria ainda.</div>`;
+    }
+
+    function renderResumo() {
+      const totalHosp = Number(state.hospedagem.valorTotal) || 0;
+      const totalCarros = state.carros.reduce((s, c) => s + (Number(c.gasolina) || 0) + (Number(c.pedagio) || 0), 0);
+      const totalCompras = state.compras.reduce((s, i) => s + (Number(i.valor) || 0), 0);
+      const grandTotal = totalHosp + totalCarros + totalCompras;
+
+      document.getElementById("home-total-geral").textContent = fmt(grandTotal);
+      document.getElementById("home-media-pessoa").textContent = fmt(grandTotal / 10);
+      document.getElementById("resumo-grand-total").textContent = fmt(grandTotal);
+      document.getElementById("resumo-hosp").textContent = fmt(totalHosp);
+      document.getElementById("resumo-carros").textContent = fmt(totalCarros);
+      document.getElementById("resumo-compras").textContent = fmt(totalCompras);
+
+      const hospPorPessoa = totalHosp / 10;
+      const comprasPorPessoa = totalCompras / 10;
+
+      document.getElementById("resumo-individual-list").innerHTML = TRAVELERS.map(name => {
+        const car = state.carros.find(c => (c.ocupantes || []).includes(name));
+        const carShare = car && car.ocupantes.length > 0 ? ((Number(car.gasolina) || 0) + (Number(car.pedagio) || 0)) / car.ocupantes.length : 0;
+        const pagoHosp = state.hospedagem.pagos && state.hospedagem.pagos[name];
+        const totalInd = hospPorPessoa + carShare + comprasPorPessoa;
+        const jaPagou = pagoHosp ? hospPorPessoa : 0;
+        const falta = totalInd - jaPagou;
+        return `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-sm flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold">${name} ${car ? `<span class="text-[10px] font-normal text-slate-400">• ${car.nome}</span>` : ""}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Hosp: ${fmt(hospPorPessoa)} • Carro: ${fmt(carShare)} • Compras: ${fmt(comprasPorPessoa)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold">${fmt(totalInd)}</div>
+              <div class="text-[10px] font-bold ${falta <= 0 ? "text-emerald-500" : "text-rose-500"}">Falta: ${fmt(falta)}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderLembretes() {
+      document.getElementById("reminders-list").innerHTML = state.lembretes.map(r => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <button onclick="toggleReminder('${r.id}')" class="flex items-center gap-2.5 text-left flex-1">
+            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${r.feito ? "bg-emerald-500 border-emerald-500 text-white" : "border-slate-300 dark:border-slate-600"}">
+              ${r.feito ? "✓" : ""}
+            </div>
+            <span class="text-xs font-semibold ${r.feito ? "line-through opacity-50" : ""}">${r.texto}</span>
+          </button>
+          <button onclick="deleteReminder('${r.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>`).join("");
+    }
+
+    function renderAll() {
+      renderHospedagem();
+      renderCarros();
+      renderCompras();
+      renderResumo();
+      renderLembretes();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Countdown Timer
+    function updateCountdown() {
+      const target = new Date("2027-02-19T18:00:00-03:00").getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+
+    // Load theme preference
+    if (localStorage.getItem("theme") === "light") {
+      document.documentElement.classList.remove("dark");
+    }
+
+    renderAll();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
